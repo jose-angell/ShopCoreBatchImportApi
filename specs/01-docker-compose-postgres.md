@@ -1,6 +1,6 @@
 # SPEC 01 — Docker Compose para PostgreSQL
 
-> **Status:** aprobado
+> **Status:** implemented
 > **Depends on:** —
 > **Date:** 2026-12-06
 > **Objective:** Levantar una base de datos PostgreSQL local con `docker compose`, con credenciales y puerto leídos de `.env` y los datos persistidos en un volumen nombrado.
@@ -50,13 +50,13 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `docker compose config` con un `.env` copiado de `.env.example` no da errores y muestra los valores sustituidos.
-- [ ] `docker compose up -d` levanta un contenedor de `postgres:16-alpine` en estado `running`.
-- [ ] `docker compose exec postgres psql -U <POSTGRES_USER> -d <POSTGRES_DB> -c "select 1"` devuelve `1`.
-- [ ] El puerto del host coincide con `POSTGRES_PORT` de `.env`.
-- [ ] Una tabla creada sigue existiendo tras `docker compose down` + `docker compose up -d`.
-- [ ] `git status` no muestra `.env`, y `.env.example` sí está versionado.
-- [ ] `docker-compose.yml` no contiene ninguna credencial escrita a mano.
+- [x] `docker compose config` con un `.env` copiado de `.env.example` no da errores y muestra los valores sustituidos.
+- [x] `docker compose up -d` levanta un contenedor de `postgres:16-alpine` en estado `running`.
+- [x] `docker compose exec postgres psql -U <POSTGRES_USER> -d <POSTGRES_DB> -c "select 1"` devuelve `1`.
+- [x] El puerto del host coincide con `POSTGRES_PORT` de `.env`.
+- [x] Una tabla creada sigue existiendo tras `docker compose down` + `docker compose up -d`.
+- [x] `git status` no muestra `.env`, y `.env.example` sí está versionado.
+- [x] `docker-compose.yml` no contiene ninguna credencial escrita a mano.
 
 ## Decisions
 
