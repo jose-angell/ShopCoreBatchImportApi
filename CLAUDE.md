@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). It is currently the unmodified `dotnet new webapi` template: `ShopCoreBatchImportApi/Program.cs` contains only the sample `/weatherforecast` endpoint. There are no tests, no controllers, and no layered structure yet. The README only documents starting the local database.
+ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). It is currently the unmodified `dotnet new webapi` template: `ShopCoreBatchImportApi/Program.cs` contains only the sample `/weatherforecast` endpoint. There are no controllers and no layered structure yet beyond `Domain/` (spec 02); the unit tests live in `ShopCoreBatchImportApi.Tests` (xUnit). The README only documents starting the local database.
 
 A local PostgreSQL 16 database is defined in `docker-compose.yml` (spec 01), but the API is not connected to it yet (no connection string, Npgsql or EF Core).
 
 The solution file is `ShopCoreBatchImportApi.slnx` (new XML solution format) at the repo root; the single project lives in `ShopCoreBatchImportApi/`.
 
-The folders described in "Architecture rules" below do not exist yet; they are created as the specs require them.
+Of the folders described in "Architecture rules" below, only `Domain/` exists so far; the others are created as the specs require them.
 
 ## Project goal
 
@@ -39,6 +39,8 @@ Run from the repo root:
 - Build: `dotnet build`
 - Run (HTTP on :5054): `dotnet run --project ShopCoreBatchImportApi --launch-profile http`
 - Run (HTTPS on :7054, HTTP on :5054): `dotnet run --project ShopCoreBatchImportApi --launch-profile https`
+- Test (all): `dotnet test`
+- Test (single): `dotnet test --filter "FullyQualifiedName~ProductTests.MethodName"` (the filter matches a substring of the fully qualified test name)
 - Manual requests: `ShopCoreBatchImportApi/ShopCoreBatchImportApi.http`
 - Database setup (first time): copy `.env.example` to `.env` (git-ignored; holds `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` = host port)
 - Start PostgreSQL: `docker compose up -d`
