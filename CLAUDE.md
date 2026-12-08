@@ -10,6 +10,27 @@ A local PostgreSQL 16 database is defined in `docker-compose.yml` (spec 01), but
 
 The solution file is `ShopCoreBatchImportApi.slnx` (new XML solution format) at the repo root; the single project lives in `ShopCoreBatchImportApi/`.
 
+The folders described in "Architecture rules" below do not exist yet; they are created as the specs require them.
+
+## Project goal
+
+API that imports products from CSV files: it validates each record, controls duplicates, and generates a report with the processing results (records imported, records rejected, and the reason for each rejection).
+
+## Architecture rules
+
+Single project (`ShopCoreBatchImportApi/`), separated by folders (not by projects):
+
+- `Endpoints/` — classes that map the Minimal API endpoints (extension methods `MapXxxEndpoints` on `IEndpointRouteBuilder`) and their request/response DTOs.
+- `Application/` — use cases / business logic (CSV parsing and validation, duplicate control, report building).
+- `Infrastructure/` — `DbContext` and entity configurations using Fluent API (`IEntityTypeConfiguration<T>`), no data annotations.
+- `Migrations/` — EF Core migrations generated with `dotnet ef`; do not hand-edit unless justified.
+
+Rules:
+
+- Endpoints only translate HTTP ⇄ use case; no business logic and no direct data access.
+- Do NOT introduce patterns (Repository, Unit of Work, Mediator/CQRS, etc.) without prior user approval, only if the project justifies it. By default, use cases use the `DbContext` directly.
+- New libraries or extra layers also require prior user approval.
+
 ## Commands
 
 Run from the repo root:
