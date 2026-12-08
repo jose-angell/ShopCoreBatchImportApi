@@ -1,6 +1,6 @@
 # SPEC 02 — Entidad de dominio Product
 
-> **Status:** aproved
+> **Status:** implemented
 > **Depends on:** —
 > **Date:** 2026-12-07
 > **Objective:** Crear la entidad `Product` en la carpeta `Domain/` con una factory que valida SKU, nombre, precio y stock, y devuelve todos los errores encontrados sin lanzar excepciones.
@@ -86,19 +86,19 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `dotnet build` desde la raíz no da errores.
-- [ ] `dotnet test` desde la raíz pasa todos los tests.
-- [ ] `Product.Create(" abc-1 ", " Camiseta ", 19.99m, 5)` devuelve éxito con `Sku == "ABC-1"` y `Name == "Camiseta"`.
-- [ ] `Product.Create` con un SKU vacío o nulo devuelve únicamente el error `sku.required` para `Sku`.
-- [ ] Un SKU de 2 caracteres devuelve `sku.length`; uno de 51 también.
-- [ ] Un SKU con espacios o símbolos distintos de `-` (p. ej. `AB_1`) devuelve `sku.format`.
-- [ ] Un nombre vacío devuelve `name.required`; uno de 201 caracteres devuelve `name.length`.
-- [ ] Un precio de `0` o negativo devuelve `price.not_positive`; un precio de `1.999m` devuelve `price.decimals`.
-- [ ] Un stock de `-1` devuelve `stock.negative`; un stock de `0` es válido.
-- [ ] Una llamada con SKU vacío, precio `0` y stock `-1` devuelve exactamente tres errores.
-- [ ] Un resultado fallido tiene `Product == null`; uno exitoso tiene `Errors` vacío.
-- [ ] Los archivos de `Domain/` no tienen `using` de `Microsoft.EntityFrameworkCore` ni de `Microsoft.AspNetCore`.
-- [ ] `CLAUDE.md` documenta `Domain/` y el comando de un solo test.
+- [x] `dotnet build` desde la raíz no da errores.
+- [x] `dotnet test` desde la raíz pasa todos los tests.
+- [x] `Product.Create(" abc-1 ", " Camiseta ", 19.99m, 5)` devuelve éxito con `Sku == "ABC-1"` y `Name == "Camiseta"`.
+- [x] `Product.Create` con un SKU vacío o nulo devuelve únicamente el error `sku.required` para `Sku`.
+- [x] Un SKU de 2 caracteres devuelve `sku.length`; uno de 51 también.
+- [x] Un SKU con espacios o símbolos distintos de `-` (p. ej. `AB_1`) devuelve `sku.format`.
+- [x] Un nombre vacío devuelve `name.required`; uno de 201 caracteres devuelve `name.length`.
+- [x] Un precio de `0` o negativo devuelve `price.not_positive`; un precio de `1.999m` devuelve `price.decimals`.
+- [x] Un stock de `-1` devuelve `stock.negative`; un stock de `0` es válido.
+- [x] Una llamada con SKU vacío, precio `0` y stock `-1` devuelve exactamente tres errores.
+- [x] Un resultado fallido tiene `Product == null`; uno exitoso tiene `Errors` vacío.
+- [x] Los archivos de `Domain/` no tienen `using` de `Microsoft.EntityFrameworkCore` ni de `Microsoft.AspNetCore`.
+- [x] `CLAUDE.md` documenta `Domain/` y el comando de un solo test.
 
 ## Decisions
 
