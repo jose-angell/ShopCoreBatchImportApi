@@ -6,6 +6,8 @@ public sealed partial class Product
 {
     private const int SkuMinLength = 3;
     private const int SkuMaxLength = 50;
+    private const int NameMaxLength = 200;
+    private const int PriceMaxDecimals = 2;
 
     private Product(Guid id, string sku, string name, decimal price, int stock)
     {
@@ -34,6 +36,10 @@ public sealed partial class Product
         ValidateSku(normalizedSku, errors);
 
         var normalizedName = (name ?? string.Empty).Trim();
+        ValidateName(normalizedName, errors);
+
+        ValidatePrice(price, errors);
+        ValidateStock(stock, errors);
 
         if (errors.Count > 0)
         {
@@ -62,6 +68,43 @@ public sealed partial class Product
         {
             errors.Add(new ProductValidationError(
                 nameof(Sku), "sku.format", "El SKU solo puede contener letras, dígitos y guiones."));
+        }
+    }
+
+    private static void ValidateName(string name, List<ProductValidationError> errors)
+    {
+        if (name.Length == 0)
+        {
+            errors.Add(new ProductValidationError(nameof(Name), "name.required", "El nombre es obligatorio."));
+            return;
+        }
+
+        if (name.Length > NameMaxLength)
+        {
+            errors.Add(new ProductValidationError(
+                nameof(Name), "name.length", $"El nombre no puede superar {NameMaxLength} caracteres."));
+        }
+    }
+
+    private static void ValidatePrice(decimal price, List<ProductValidationError> errors)
+    {
+        if (price <= 0)
+        {
+            errors.Add(new ProductValidationError(nameof(Price), "price.not_positive", "El precio debe ser mayor que 0."));
+        }
+
+        if (decimal.Round(price, PriceMaxDecimals) != price)
+        {
+            errors.Add(new ProductValidationError(
+                nameof(Price), "price.decimals", $"El precio admite como máximo {PriceMaxDecimals} decimales."));
+        }
+    }
+
+    private static void ValidateStock(int stock, List<ProductValidationError> errors)
+    {
+        if (stock < 0)
+        {
+            errors.Add(new ProductValidationError(nameof(Stock), "stock.negative", "El stock no puede ser negativo."));
         }
     }
 
