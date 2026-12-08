@@ -20,6 +20,7 @@ API that imports products from CSV files: it validates each record, controls dup
 
 Single project (`ShopCoreBatchImportApi/`), separated by folders (not by projects):
 
+- `Domain/` — entities and pure business rules (e.g. `Product` and its validation). No data access and no dependencies on EF Core, ASP.NET or other infrastructure. Validations that need a database query live in `Application/`, not here.
 - `Endpoints/` — classes that map the Minimal API endpoints (extension methods `MapXxxEndpoints` on `IEndpointRouteBuilder`) and their request/response DTOs.
 - `Application/` — use cases / business logic (CSV parsing and validation, duplicate control, report building).
 - `Infrastructure/` — `DbContext` and entity configurations using Fluent API (`IEntityTypeConfiguration<T>`), no data annotations.
