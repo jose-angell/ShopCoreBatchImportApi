@@ -1,6 +1,6 @@
 # SPEC 03 — Persistencia de Product con EF Core y Fluent API
 
-> **Status:** aprobados
+> **Status:** implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-08
 > **Objective:** Conectar la API a PostgreSQL con EF Core, mapear la entidad `Product` mediante una configuración Fluent API y crear la tabla `products` con una migración inicial aplicada manualmente con `dotnet ef`.
@@ -81,17 +81,17 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `dotnet build` desde la raíz no da errores.
-- [ ] `dotnet test` desde la raíz sigue pasando todos los tests de SPEC 02.
-- [ ] `dotnet tool restore` seguido de `dotnet ef --version` funciona en un clon limpio.
-- [ ] Con `docker compose up -d`, `dotnet ef database update --project ShopCoreBatchImportApi` termina sin errores.
-- [ ] `docker compose exec postgres psql -U shopcore -d shopcore -c "\d products"` muestra `id uuid`, `sku character varying(50)`, `name character varying(200)`, `price numeric(18,2)` y `stock integer`, todas `not null`.
-- [ ] La salida de `\d products` muestra la PK sobre `id` y el índice único `ix_products_sku` sobre `sku`.
-- [ ] Insertar dos filas con el mismo `sku` en `psql` falla por violación de unicidad.
-- [ ] La API arranca con el perfil `http` y `/weatherforecast` sigue respondiendo.
-- [ ] Ningún archivo de `Domain/` tiene `using Microsoft.EntityFrameworkCore`.
-- [ ] `Product` no tiene data annotations; el mapeo está solo en `ProductConfiguration`.
-- [ ] `CLAUDE.md` documenta los comandos de `dotnet ef` y ya no dice que la API no está conectada a la BD.
+- [x] `dotnet build` desde la raíz no da errores.
+- [x] `dotnet test` desde la raíz sigue pasando todos los tests de SPEC 02.
+- [x] `dotnet tool restore` seguido de `dotnet ef --version` funciona en un clon limpio.
+- [x] Con `docker compose up -d`, `dotnet ef database update --project ShopCoreBatchImportApi` termina sin errores.
+- [x] `docker compose exec postgres psql -U shopcore -d shopcore -c "\d products"` muestra `id uuid`, `sku character varying(50)`, `name character varying(200)`, `price numeric(18,2)` y `stock integer`, todas `not null`.
+- [x] La salida de `\d products` muestra la PK sobre `id` y el índice único `ix_products_sku` sobre `sku`.
+- [x] Insertar dos filas con el mismo `sku` en `psql` falla por violación de unicidad.
+- [x] La API arranca con el perfil `http` y `/weatherforecast` sigue respondiendo.
+- [x] Ningún archivo de `Domain/` tiene `using Microsoft.EntityFrameworkCore`.
+- [x] `Product` no tiene data annotations; el mapeo está solo en `ProductConfiguration`.
+- [x] `CLAUDE.md` documenta los comandos de `dotnet ef` y ya no dice que la API no está conectada a la BD.
 
 ## Decisions
 
