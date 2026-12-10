@@ -1,6 +1,6 @@
 # SPEC 04 — Caso de uso de importación de productos desde CSV
 
-> **Status:** Draft
+> **Status:** aprovado
 > **Depends on:** SPEC 02, SPEC 03
 > **Date:** 2026-12-09
 > **Objective:** Crear en `Application/` el caso de uso `ImportProductsUseCase`. Parsea un CSV de productos, guarda todas las filas válidas en un solo `SaveChanges` y devuelve un reporte con las filas importadas y las rechazadas con sus motivos.
