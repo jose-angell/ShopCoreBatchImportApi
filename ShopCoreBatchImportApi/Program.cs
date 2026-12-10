@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ShopCoreBatchImportApi.Application;
 using ShopCoreBatchImportApi.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<ShopCoreDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("ShopCore")));
+
+builder.Services.AddScoped<ImportProductsUseCase>();
 
 var app = builder.Build();
 
