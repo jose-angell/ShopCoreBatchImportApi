@@ -1,6 +1,6 @@
 # SPEC 04 — Caso de uso de importación de productos desde CSV
 
-> **Status:** aprovado
+> **Status:** implementado
 > **Depends on:** SPEC 02, SPEC 03
 > **Date:** 2026-12-09
 > **Objective:** Crear en `Application/` el caso de uso `ImportProductsUseCase`. Parsea un CSV de productos, guarda todas las filas válidas en un solo `SaveChanges` y devuelve un reporte con las filas importadas y las rechazadas con sus motivos.
@@ -118,25 +118,25 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `dotnet build` desde la raíz no da errores.
-- [ ] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02.
-- [ ] `Microsoft.EntityFrameworkCore.Sqlite` solo aparece en `ShopCoreBatchImportApi.Tests.csproj`, no en el proyecto de la API.
-- [ ] Un CSV con cabecera y 3 filas válidas de SKU distinto devuelve `ImportedCount == 3` y `RejectedCount == 0`, y la tabla tiene 3 productos.
-- [ ] Un CSV con 2 filas válidas y 1 con `price` = `abc` importa 2 y rechaza la fila con `price.format`, con su `RowNumber` correcto.
-- [ ] Una fila con SKU vacío y `stock` = `x` se rechaza con exactamente `sku.required` y `stock.format`.
-- [ ] Una fila con `price` = `0` se rechaza con `price.not_positive` (regla de dominio aplicada).
-- [ ] Dos filas válidas con SKU `abc-1` y ` ABC-1 ` importan la primera; la segunda se rechaza con `sku.duplicated_in_file`.
-- [ ] Una fila inválida con SKU `ABC-1` seguida de una válida con `ABC-1` importa la válida.
-- [ ] Una fila cuyo SKU ya existe en la tabla se rechaza con `sku.already_exists` y el resto de filas válidas se importa.
-- [ ] `"Camiseta, talla M"` entre comillas se importa con `Name == "Camiseta, talla M"`.
-- [ ] Una fila con 3 o 5 campos se rechaza con `row.columns`.
-- [ ] Un archivo vacío devuelve `file.empty`. Uno con cabecera `sku;name;price;stock` devuelve `file.header`. Uno con solo cabecera devuelve `file.no_rows`. Uno con 5001 filas devuelve `file.too_many_rows`. En los cuatro casos la tabla queda sin cambios.
-- [ ] Con 5000 filas válidas el archivo se procesa (no se rechaza por límite).
-- [ ] `RowNumber` coincide con la línea física del archivo aunque haya líneas vacías intermedias.
-- [ ] `TotalRows == ImportedCount + RejectedCount` en todo reporte sin `FileError`.
-- [ ] Una importación con filas válidas ejecuta un solo `SaveChangesAsync`. Uno sin filas válidas no llama a `SaveChangesAsync`.
-- [ ] `ImportProductsUseCase` está registrado como `Scoped` en `Program.cs`. No existen interfaces, repositorios ni mediadores nuevos.
-- [ ] Ningún archivo de `Domain/` cambia.
+- [x] `dotnet build` desde la raíz no da errores.
+- [x] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02.
+- [x] `Microsoft.EntityFrameworkCore.Sqlite` solo aparece en `ShopCoreBatchImportApi.Tests.csproj`, no en el proyecto de la API.
+- [x] Un CSV con cabecera y 3 filas válidas de SKU distinto devuelve `ImportedCount == 3` y `RejectedCount == 0`, y la tabla tiene 3 productos.
+- [x] Un CSV con 2 filas válidas y 1 con `price` = `abc` importa 2 y rechaza la fila con `price.format`, con su `RowNumber` correcto.
+- [x] Una fila con SKU vacío y `stock` = `x` se rechaza con exactamente `sku.required` y `stock.format`.
+- [x] Una fila con `price` = `0` se rechaza con `price.not_positive` (regla de dominio aplicada).
+- [x] Dos filas válidas con SKU `abc-1` y ` ABC-1 ` importan la primera; la segunda se rechaza con `sku.duplicated_in_file`.
+- [x] Una fila inválida con SKU `ABC-1` seguida de una válida con `ABC-1` importa la válida.
+- [x] Una fila cuyo SKU ya existe en la tabla se rechaza con `sku.already_exists` y el resto de filas válidas se importa.
+- [x] `"Camiseta, talla M"` entre comillas se importa con `Name == "Camiseta, talla M"`.
+- [x] Una fila con 3 o 5 campos se rechaza con `row.columns`.
+- [x] Un archivo vacío devuelve `file.empty`. Uno con cabecera `sku;name;price;stock` devuelve `file.header`. Uno con solo cabecera devuelve `file.no_rows`. Uno con 5001 filas devuelve `file.too_many_rows`. En los cuatro casos la tabla queda sin cambios.
+- [x] Con 5000 filas válidas el archivo se procesa (no se rechaza por límite).
+- [x] `RowNumber` coincide con la línea física del archivo aunque haya líneas vacías intermedias.
+- [x] `TotalRows == ImportedCount + RejectedCount` en todo reporte sin `FileError`.
+- [x] Una importación con filas válidas ejecuta un solo `SaveChangesAsync`. Uno sin filas válidas no llama a `SaveChangesAsync`.
+- [x] `ImportProductsUseCase` está registrado como `Scoped` en `Program.cs`. No existen interfaces, repositorios ni mediadores nuevos.
+- [x] Ningún archivo de `Domain/` cambia.
 
 ## Decisions
 

@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). It is currently the unmodified `dotnet new webapi` template: `ShopCoreBatchImportApi/Program.cs` contains only the sample `/weatherforecast` endpoint. There are no controllers and no layered structure yet beyond `Domain/` (spec 02); the unit tests live in `ShopCoreBatchImportApi.Tests` (xUnit). The README only documents starting the local database.
+ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). It is currently the unmodified `dotnet new webapi` template: `ShopCoreBatchImportApi/Program.cs` contains only the sample `/weatherforecast` endpoint. There are no controllers and no HTTP endpoint for imports yet (spec 05); the unit tests live in `ShopCoreBatchImportApi.Tests` (xUnit). The README only documents starting the local database.
 
 A local PostgreSQL 16 database is defined in `docker-compose.yml` (spec 01). The API connects to it with EF Core + Npgsql (spec 03): `Infrastructure/ShopCoreDbContext.cs` with the `Product` mapping in `Infrastructure/Configurations/ProductConfiguration.cs`, the connection string `ConnectionStrings:ShopCore` in `appsettings.Development.json` (override with the env var `ConnectionStrings__ShopCore` if `.env` differs from `.env.example`), and the `InitialCreate` migration in `Migrations/`. Migrations are applied manually; the API does not run them at startup.
 
+The import use case (spec 04) lives in `Application/`: `ImportProductsUseCase` (concrete class using `ShopCoreDbContext` directly, registered as `Scoped` in `Program.cs`, no interface), the manual CSV parser `ProductCsvParser` and the `ProductImportReport` result. Invalid rows are reported, not thrown; a single `SaveChangesAsync` persists all valid rows. Tests in `ShopCoreBatchImportApi.Tests/Application/` use in-memory SQLite (`Microsoft.EntityFrameworkCore.Sqlite`, referenced only by the test project) because it enforces the unique index on `sku`.
+
 The solution file is `ShopCoreBatchImportApi.slnx` (new XML solution format) at the repo root; the single project lives in `ShopCoreBatchImportApi/`.
 
-Of the folders described in "Architecture rules" below, only `Domain/`, `Infrastructure/` and `Migrations/` exist so far; the others are created as the specs require them.
+Of the folders described in "Architecture rules" below, only `Domain/`, `Application/`, `Infrastructure/` and `Migrations/` exist so far; the others are created as the specs require them.
 
 ## Project goal
 
@@ -49,7 +51,7 @@ Run from the repo root:
 - Apply migrations to the database: `dotnet ef database update --project ShopCoreBatchImportApi`
 - Create a migration: `dotnet ef migrations add <Name> --project ShopCoreBatchImportApi --output-dir Migrations`
 
-No test project or linter is configured yet; if one is added, document the single-test command here.
+Tests live in `ShopCoreBatchImportApi.Tests` (xUnit); the single-test command is listed above. No linter is configured yet.
 
 ## Agent skills
 
