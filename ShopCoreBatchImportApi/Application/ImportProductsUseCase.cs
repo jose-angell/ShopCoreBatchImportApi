@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using ShopCoreBatchImportApi.Domain;
 using ShopCoreBatchImportApi.Infrastructure;
 
@@ -65,6 +66,29 @@ public sealed class ImportProductsUseCase(ShopCoreDbContext dbContext)
 
             firstRowBySku[product.Sku] = row.RowNumber;
             candidates.Add((row, product));
+        }
+
+        // Fase 4: existencia en BD (una sola consulta).
+        if (candidates.Count > 0)
+        {
+            var skus = candidates.Select(c => c.Product.Sku).ToList();
+            var existing = (await dbContext.Products
+                    .Where(p => skus.Contains(p.Sku))
+                    .Select(p => p.Sku)
+                    .ToListAsync(cancellationToken))
+                .ToHashSet();
+
+            if (existing.Count > 0)
+            {
+                foreach (var (row, product) in candidates.Where(c => existing.Contains(c.Product.Sku)))
+                {
+                    rejected.Add(Reject(row, [new ProductValidationError(
+                        "Sku", "sku.already_exists",
+                        $"El SKU '{product.Sku}' ya existe en la base de datos.")]));
+                }
+
+                candidates.RemoveAll(c => existing.Contains(c.Product.Sku));
+            }
         }
 
         var imported = candidates
