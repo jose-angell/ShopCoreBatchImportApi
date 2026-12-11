@@ -1,6 +1,6 @@
 # SPEC 05 — Endpoint HTTP de importación de productos desde CSV
 
-> **Status:** aprobado
+> **Status:** implementado
 > **Depends on:** SPEC 03, SPEC 04
 > **Date:** 2026-12-11
 > **Objective:** Exponer `ImportProductsUseCase` mediante `POST /api/products/import` (multipart, campo `file`), que devuelve el reporte de importación como JSON con códigos 200 / 400 / 409.
@@ -107,24 +107,24 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `dotnet build` desde la raíz no da errores.
-- [ ] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02 y SPEC 04.
-- [ ] `Microsoft.AspNetCore.Mvc.Testing` y `Microsoft.EntityFrameworkCore.Sqlite` solo aparecen en `ShopCoreBatchImportApi.Tests.csproj`.
-- [ ] `POST /api/products/import` con un CSV de 3 filas válidas devuelve 200 con `importedCount == 3`, `rejectedCount == 0` y la tabla tiene 3 productos.
-- [ ] Un CSV con 2 filas válidas y 1 con `price` = `abc` devuelve 200 con `importedCount == 2` y un rechazo con `code == "price.format"` y su `rowNumber`.
-- [ ] Una petición multipart sin campo `file` devuelve 400 con `code == "file.missing"`.
-- [ ] Un archivo llamado `productos.txt` devuelve 400 con `code == "file.extension"` y la tabla queda sin cambios. Uno llamado `PRODUCTOS.CSV` se procesa.
-- [ ] Un archivo `.txt` de más de 5 MB devuelve `file.extension` (la extensión se comprueba antes que el tamaño).
-- [ ] Un archivo `.csv` de más de 5 MB devuelve 400 con `code == "file.too_large"` y la tabla queda sin cambios.
-- [ ] Un CSV con cabecera `sku;name;price;stock` devuelve 400 con `code == "file.header"`.
-- [ ] Un archivo de 0 bytes devuelve 400 con `code == "file.empty"`.
-- [ ] Si `SaveChangesAsync` lanza `DbUpdateException`, la respuesta es 409 con `code == "sku.conflict"`.
-- [ ] Las respuestas 400 y 409 tienen `Content-Type: application/problem+json`.
-- [ ] El JSON del 200 usa camelCase y no incluye `fileError` ni `isFileRejected`.
-- [ ] `/weatherforecast` devuelve 404 y no queda rastro en `Program.cs` ni en el `.http`.
-- [ ] La petición de `ShopCoreBatchImportApi.http` devuelve 200 contra la BD local con `docker compose up -d`.
-- [ ] `ProductImportEndpoints` no usa `ShopCoreDbContext` ni contiene reglas de validación de filas.
-- [ ] Ningún archivo de `Domain/` ni de `Application/` cambia.
+- [x] `dotnet build` desde la raíz no da errores.
+- [x] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02 y SPEC 04.
+- [x] `Microsoft.AspNetCore.Mvc.Testing` y `Microsoft.EntityFrameworkCore.Sqlite` solo aparecen en `ShopCoreBatchImportApi.Tests.csproj`.
+- [x] `POST /api/products/import` con un CSV de 3 filas válidas devuelve 200 con `importedCount == 3`, `rejectedCount == 0` y la tabla tiene 3 productos.
+- [x] Un CSV con 2 filas válidas y 1 con `price` = `abc` devuelve 200 con `importedCount == 2` y un rechazo con `code == "price.format"` y su `rowNumber`.
+- [x] Una petición multipart sin campo `file` devuelve 400 con `code == "file.missing"`.
+- [x] Un archivo llamado `productos.txt` devuelve 400 con `code == "file.extension"` y la tabla queda sin cambios. Uno llamado `PRODUCTOS.CSV` se procesa.
+- [x] Un archivo `.txt` de más de 5 MB devuelve `file.extension` (la extensión se comprueba antes que el tamaño).
+- [x] Un archivo `.csv` de más de 5 MB devuelve 400 con `code == "file.too_large"` y la tabla queda sin cambios.
+- [x] Un CSV con cabecera `sku;name;price;stock` devuelve 400 con `code == "file.header"`.
+- [x] Un archivo de 0 bytes devuelve 400 con `code == "file.empty"`.
+- [x] Si `SaveChangesAsync` lanza `DbUpdateException`, la respuesta es 409 con `code == "sku.conflict"`.
+- [x] Las respuestas 400 y 409 tienen `Content-Type: application/problem+json`.
+- [x] El JSON del 200 usa camelCase y no incluye `fileError` ni `isFileRejected`.
+- [x] `/weatherforecast` devuelve 404 y no queda rastro en `Program.cs` ni en el `.http`.
+- [x] La petición de `ShopCoreBatchImportApi.http` devuelve 200 contra la BD local con `docker compose up -d`.
+- [x] `ProductImportEndpoints` no usa `ShopCoreDbContext` ni contiene reglas de validación de filas.
+- [x] Ningún archivo de `Domain/` ni de `Application/` cambia.
 
 ## Decisions
 

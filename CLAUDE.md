@@ -4,15 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). It is currently the unmodified `dotnet new webapi` template: `ShopCoreBatchImportApi/Program.cs` contains only the sample `/weatherforecast` endpoint. There are no controllers and no HTTP endpoint for imports yet (spec 05); the unit tests live in `ShopCoreBatchImportApi.Tests` (xUnit). The README only documents starting the local database.
+ShopCoreBatchImportApi is an early-stage ASP.NET Core minimal API (.NET 10, `Microsoft.NET.Sdk.Web`, nullable + implicit usings enabled). `ShopCoreBatchImportApi/Program.cs` registers the services and maps a single endpoint, `POST /api/products/import` (spec 05); the sample `/weatherforecast` endpoint was removed. There are no controllers. The tests live in `ShopCoreBatchImportApi.Tests` (xUnit). The README only documents starting the local database.
 
 A local PostgreSQL 16 database is defined in `docker-compose.yml` (spec 01). The API connects to it with EF Core + Npgsql (spec 03): `Infrastructure/ShopCoreDbContext.cs` with the `Product` mapping in `Infrastructure/Configurations/ProductConfiguration.cs`, the connection string `ConnectionStrings:ShopCore` in `appsettings.Development.json` (override with the env var `ConnectionStrings__ShopCore` if `.env` differs from `.env.example`), and the `InitialCreate` migration in `Migrations/`. Migrations are applied manually; the API does not run them at startup.
 
 The import use case (spec 04) lives in `Application/`: `ImportProductsUseCase` (concrete class using `ShopCoreDbContext` directly, registered as `Scoped` in `Program.cs`, no interface), the manual CSV parser `ProductCsvParser` and the `ProductImportReport` result. Invalid rows are reported, not thrown; a single `SaveChangesAsync` persists all valid rows. Tests in `ShopCoreBatchImportApi.Tests/Application/` use in-memory SQLite (`Microsoft.EntityFrameworkCore.Sqlite`, referenced only by the test project) because it enforces the unique index on `sku`.
 
+The HTTP endpoint (spec 05) lives in `Endpoints/`: `ProductImportEndpoints` (`MapProductImportEndpoints`) and the response DTOs in `ProductImportResponse.cs`, mapped explicitly from `ProductImportReport`. `POST /api/products/import` takes `multipart/form-data` with a single `file` field (`.DisableAntiforgery()`). Transport checks run before the use case, in this order: `file.missing`, `file.extension` (must end in `.csv`, case-insensitive), `file.too_large` (> 5 MB), all 400. A `FileError` from the report is also a 400, with its `file.*` code. Otherwise it returns 200 with the report, even if some rows were rejected. A `DbUpdateException` on save is a 409 with code `sku.conflict`. 400/409 bodies are ProblemDetails with an extra `code` field. Tests in `ShopCoreBatchImportApi.Tests/Endpoints/` use `WebApplicationFactory<Program>` (`Microsoft.AspNetCore.Mvc.Testing`, test project only) through `ProductImportApiFactory`, which swaps Npgsql for in-memory SQLite; set its `ThrowOnSave` to simulate a save failure.
+
 The solution file is `ShopCoreBatchImportApi.slnx` (new XML solution format) at the repo root; the single project lives in `ShopCoreBatchImportApi/`.
 
-Of the folders described in "Architecture rules" below, only `Domain/`, `Application/`, `Infrastructure/` and `Migrations/` exist so far; the others are created as the specs require them.
+All the folders described in "Architecture rules" below exist: `Domain/`, `Endpoints/`, `Application/`, `Infrastructure/` and `Migrations/`.
 
 ## Project goal
 
