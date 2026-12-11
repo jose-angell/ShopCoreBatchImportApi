@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using ShopCoreBatchImportApi.Application;
 
 namespace ShopCoreBatchImportApi.Endpoints;
@@ -10,7 +12,28 @@ public static class ProductImportEndpoints
     public static IEndpointRouteBuilder MapProductImportEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/products/import", ImportAsync)
-            .DisableAntiforgery();
+            .DisableAntiforgery()
+            .WithName("ImportProducts")
+            .WithTags("Products")
+            .WithSummary("Importa productos desde un archivo CSV")
+            .WithDescription(
+                "Recibe un archivo `.csv` (máximo 5 MB y 5000 filas de datos) en el campo `file` de un formulario `multipart/form-data`. " +
+                "La cabecera debe ser exactamente `sku,name,price,stock`, con separador `,` y números en cultura invariante (punto decimal). " +
+                "Cada fila se valida y los SKU duplicados (en el archivo o ya existentes) se rechazan. " +
+                "Devuelve 200 con el reporte aunque haya filas rechazadas; solo se devuelve 400 si el archivo entero es inválido.")
+            .Produces<ProductImportResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                SetResponseDescription(operation, "200", "Archivo procesado. El reporte indica las filas importadas y las rechazadas.");
+                SetResponseDescription(operation, "400",
+                    "Archivo rechazado entero. El campo `code` del ProblemDetails es uno de: " +
+                    "`file.missing`, `file.extension`, `file.too_large`, `file.empty`, `file.header`, `file.no_rows`, `file.too_many_rows`.");
+                SetResponseDescription(operation, "409",
+                    "Otro proceso insertó un SKU durante la importación y no se guardó nada. El campo `code` es `sku.conflict`.");
+                return Task.CompletedTask;
+            });
 
         return app;
     }
@@ -57,6 +80,16 @@ public static class ProductImportEndpoints
         }
 
         return Results.Ok(ProductImportResponse.From(report));
+    }
+
+    private static void SetResponseDescription(OpenApiOperation operation, string statusCode, string description)
+    {
+        if (operation.Responses is not null
+            && operation.Responses.TryGetValue(statusCode, out var response)
+            && response is OpenApiResponse concrete)
+        {
+            concrete.Description = description;
+        }
     }
 
     private static IResult RejectedFile(string code, string detail) =>
