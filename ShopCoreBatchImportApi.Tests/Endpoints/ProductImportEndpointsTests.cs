@@ -83,6 +83,17 @@ public sealed class ProductImportEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_failure_returns_409_sku_conflict_and_does_not_persist()
+    {
+        _factory.ThrowOnSave = true;
+
+        var response = await PostCsvAsync($"{Header}\nABC-1,Camiseta,19.99,10\n");
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "sku.conflict");
+        Assert.Equal(0, CountProducts());
+    }
+
+    [Fact]
     public async Task Missing_file_field_returns_400_file_missing()
     {
         using var content = new MultipartFormDataContent { { new StringContent("1"), "other" } };

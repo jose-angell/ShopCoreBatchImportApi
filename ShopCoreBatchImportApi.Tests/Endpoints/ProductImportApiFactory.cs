@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -39,8 +40,31 @@ public sealed class ProductImportApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ShopCoreDbContext>();
 
-            services.AddDbContext<ShopCoreDbContext>(options => options.UseSqlite(_connection));
+            services.AddDbContext<ShopCoreDbContext>(options => options
+                .UseSqlite(_connection)
+                .AddInterceptors(new ThrowOnSaveInterceptor(() => ThrowOnSave)));
         });
+    }
+
+    /// <summary>
+    /// Si es true, <c>SaveChangesAsync</c> lanza <see cref="DbUpdateException"/> (simula la carrera en el índice único de sku).
+    /// </summary>
+    public bool ThrowOnSave { get; set; }
+
+    private sealed class ThrowOnSaveInterceptor(Func<bool> shouldThrow) : SaveChangesInterceptor
+    {
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (shouldThrow())
+            {
+                throw new DbUpdateException("Violación simulada del índice único ix_products_sku.");
+            }
+
+            return base.SavingChangesAsync(eventData, result, cancellationToken);
+        }
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
