@@ -1,6 +1,17 @@
 @ShopCoreBatchImportApi_HostAddress = http://localhost:5054
 
-GET {{ShopCoreBatchImportApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Importar productos desde un CSV (multipart, campo "file", extensión .csv)
+POST {{ShopCoreBatchImportApi_HostAddress}}/api/products/import
+Content-Type: multipart/form-data; boundary=ShopCoreBoundary
+
+--ShopCoreBoundary
+Content-Disposition: form-data; name="file"; filename="products.csv"
+Content-Type: text/csv
+
+sku,name,price,stock
+ABC-1,Camiseta,19.99,10
+ABC-2,"Camiseta, talla M",24.50,5
+ABC-3,Gorra,abc,3
+--ShopCoreBoundary--
 
 ###
