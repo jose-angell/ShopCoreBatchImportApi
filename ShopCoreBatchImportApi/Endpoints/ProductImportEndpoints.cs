@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ShopCoreBatchImportApi.Application;
 
 namespace ShopCoreBatchImportApi.Endpoints;
@@ -35,7 +36,20 @@ public static class ProductImportEndpoints
         }
 
         await using var stream = file.OpenReadStream();
-        var report = await useCase.ExecuteAsync(stream, cancellationToken);
+
+        ProductImportReport report;
+        try
+        {
+            report = await useCase.ExecuteAsync(stream, cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return Results.Problem(
+                title: "Conflicto al guardar los productos",
+                detail: "Otro proceso insertó uno de los SKU durante la importación. No se guardó ningún producto; reintenta la importación.",
+                statusCode: StatusCodes.Status409Conflict,
+                extensions: new Dictionary<string, object?> { ["code"] = "sku.conflict" });
+        }
 
         if (report.FileError is not null)
         {
