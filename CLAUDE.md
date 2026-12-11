@@ -12,6 +12,8 @@ The import use case (spec 04) lives in `Application/`: `ImportProductsUseCase` (
 
 The HTTP endpoint (spec 05) lives in `Endpoints/`: `ProductImportEndpoints` (`MapProductImportEndpoints`) and the response DTOs in `ProductImportResponse.cs`, mapped explicitly from `ProductImportReport`. `POST /api/products/import` takes `multipart/form-data` with a single `file` field (`.DisableAntiforgery()`). Transport checks run before the use case, in this order: `file.missing`, `file.extension` (must end in `.csv`, case-insensitive), `file.too_large` (> 5 MB), all 400. A `FileError` from the report is also a 400, with its `file.*` code. Otherwise it returns 200 with the report, even if some rows were rejected. A `DbUpdateException` on save is a 409 with code `sku.conflict`. 400/409 bodies are ProblemDetails with an extra `code` field. Tests in `ShopCoreBatchImportApi.Tests/Endpoints/` use `WebApplicationFactory<Program>` (`Microsoft.AspNetCore.Mvc.Testing`, test project only) through `ProductImportApiFactory`, which swaps Npgsql for in-memory SQLite; set its `ThrowOnSave` to simulate a save failure.
 
+The API documentation (spec 06) is configured in `Program.cs` and in the endpoint metadata of `ProductImportEndpoints`. `Microsoft.AspNetCore.OpenApi` generates the OpenAPI document at `/openapi/v1.json` (`AddOpenApi` with a document transformer for `info`), and `Swashbuckle.AspNetCore.SwaggerUI` (UI only, not the generator) serves Swagger UI at `/swagger`. Both routes are mapped only when the environment is Development (404 otherwise); `AddOpenApi()` itself is registered in every environment. The 400/409 response descriptions list the possible `code` values via an operation transformer; the `code` field is not in the ProblemDetails schema. `launchSettings.json` sets `launchUrl: swagger` but `launchBrowser` stays `false`. Tests are in `ShopCoreBatchImportApi.Tests/Endpoints/OpenApiDocumentTests.cs`.
+
 The solution file is `ShopCoreBatchImportApi.slnx` (new XML solution format) at the repo root; the single project lives in `ShopCoreBatchImportApi/`.
 
 All the folders described in "Architecture rules" below exist: `Domain/`, `Endpoints/`, `Application/`, `Infrastructure/` and `Migrations/`.
@@ -46,6 +48,7 @@ Run from the repo root:
 - Test (all): `dotnet test`
 - Test (single): `dotnet test --filter "FullyQualifiedName~ProductTests.MethodName"` (the filter matches a substring of the fully qualified test name)
 - Manual requests: `ShopCoreBatchImportApi/ShopCoreBatchImportApi.http`
+- API docs (Development only, with the API running): Swagger UI at `http://localhost:5054/swagger`, OpenAPI JSON at `http://localhost:5054/openapi/v1.json`
 - Database setup (first time): copy `.env.example` to `.env` (git-ignored; holds `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` = host port)
 - Start PostgreSQL: `docker compose up -d`
 - Stop PostgreSQL: `docker compose down` (data persists in the `postgres_data` volume; `docker compose down -v` deletes it, and is needed for user/password changes to take effect)
