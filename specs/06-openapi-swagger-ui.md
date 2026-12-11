@@ -1,6 +1,6 @@
 # SPEC 06 — Documentación OpenAPI y Swagger UI
 
-> **Status:** aprobado
+> **Status:** implementado
 > **Depends on:** SPEC 05
 > **Date:** 2026-12-11
 > **Objective:** Generar el documento OpenAPI de la API con `Microsoft.AspNetCore.OpenApi` en `/openapi/v1.json` y servir Swagger UI en `/swagger`, ambos solo en Development, con `POST /api/products/import` documentado por completo.
@@ -71,20 +71,20 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `dotnet build` desde la raíz no da errores.
-- [ ] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02, 04 y 05.
-- [ ] El proyecto de la API referencia `Microsoft.AspNetCore.OpenApi` y `Swashbuckle.AspNetCore.SwaggerUI`, y ningún otro paquete `Swashbuckle.*`, NSwag ni Scalar.
-- [ ] En Development, `GET /openapi/v1.json` devuelve 200 con `info.title == "ShopCore Batch Import API"` e `info.version == "v1"`.
-- [ ] El documento contiene `paths./api/products/import.post` con `operationId == "ImportProducts"` y el tag `Products`.
-- [ ] La operación declara la respuesta 200 con `application/json` y un esquema que referencia `ProductImportResponse`.
-- [ ] La operación declara 400 y 409 con `application/problem+json`; sus descripciones mencionan los `code` posibles.
-- [ ] El `requestBody` declara `multipart/form-data` con la propiedad `file` de formato binario.
-- [ ] En Development, `GET /swagger/index.html` devuelve 200.
-- [ ] En Production, `GET /openapi/v1.json` y `GET /swagger/index.html` devuelven 404.
-- [ ] Los perfiles `http` y `https` tienen `"launchUrl": "swagger"` y `launchBrowser` sigue en `false`.
-- [ ] Con la API en el perfil `http` y `docker compose up -d`, subir un CSV válido desde Swagger UI devuelve 200.
-- [ ] El comportamiento de `POST /api/products/import` no cambia: los tests de SPEC 05 pasan sin modificarse.
-- [ ] Ningún archivo de `Application/`, `Domain/`, `Infrastructure/` ni `Migrations/` cambia.
+- [x] `dotnet build` desde la raíz no da errores.
+- [x] `dotnet test` desde la raíz pasa todos los tests, incluidos los de SPEC 02, 04 y 05.
+- [x] El proyecto de la API referencia `Microsoft.AspNetCore.OpenApi` y `Swashbuckle.AspNetCore.SwaggerUI`, y ningún otro paquete `Swashbuckle.*`, NSwag ni Scalar.
+- [x] En Development, `GET /openapi/v1.json` devuelve 200 con `info.title == "ShopCore Batch Import API"` e `info.version == "v1"`.
+- [x] El documento contiene `paths./api/products/import.post` con `operationId == "ImportProducts"` y el tag `Products`.
+- [x] La operación declara la respuesta 200 con `application/json` y un esquema que referencia `ProductImportResponse`.
+- [x] La operación declara 400 y 409 con `application/problem+json`; sus descripciones mencionan los `code` posibles.
+- [x] El `requestBody` declara `multipart/form-data` con la propiedad `file` de formato binario.
+- [x] En Development, `GET /swagger/index.html` devuelve 200.
+- [x] En Production, `GET /openapi/v1.json` y `GET /swagger/index.html` devuelven 404.
+- [x] Los perfiles `http` y `https` tienen `"launchUrl": "swagger"` y `launchBrowser` sigue en `false`.
+- [x] Con la API en el perfil `http` y `docker compose up -d`, subir un CSV válido desde Swagger UI devuelve 200.
+- [x] El comportamiento de `POST /api/products/import` no cambia: los tests de SPEC 05 pasan sin modificarse.
+- [x] Ningún archivo de `Application/`, `Domain/`, `Infrastructure/` ni `Migrations/` cambia.
 
 ## Decisions
 
